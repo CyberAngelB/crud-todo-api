@@ -2,7 +2,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(
+    title="Task API",
+    description="A small CRUD API for managing a to-do list of tasks.",
+    version="1.0",
+)
 
 
 @app.exception_handler(HTTPException)
@@ -27,7 +31,7 @@ class TaskUpdate(BaseModel):
     done: bool = False
 
 
-@app.get("/")
+@app.get("/", summary="API info")
 def read_root():
     return {
         "name": "Task API",
@@ -36,17 +40,17 @@ def read_root():
     }
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check")
 def health_check():
     return {"status": "ok"}
 
 
-@app.get("/tasks")
+@app.get("/tasks", summary="List all tasks")
 def list_tasks():
     return tasks
 
 
-@app.get("/tasks/{task_id}")
+@app.get("/tasks/{task_id}", summary="Get a single task by id")
 def get_task(task_id: int):
     for task in tasks:
         if task["id"] == task_id:
@@ -54,7 +58,7 @@ def get_task(task_id: int):
     raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
 
 
-@app.post("/tasks", status_code=201)
+@app.post("/tasks", status_code=201, summary="Create a new task")
 def create_task(new_task: TaskCreate):
     global next_id
 
@@ -67,7 +71,7 @@ def create_task(new_task: TaskCreate):
     return task
 
 
-@app.put("/tasks/{task_id}")
+@app.put("/tasks/{task_id}", summary="Update a task's title and/or done status")
 def update_task(task_id: int, updated: TaskUpdate):
     if not updated.title or not updated.title.strip():
         raise HTTPException(status_code=400, detail="Title is required")
@@ -81,7 +85,7 @@ def update_task(task_id: int, updated: TaskUpdate):
     raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
 
 
-@app.delete("/tasks/{task_id}", status_code=204)
+@app.delete("/tasks/{task_id}", status_code=204, summary="Delete a task")
 def delete_task(task_id: int):
     for task in tasks:
         if task["id"] == task_id:
