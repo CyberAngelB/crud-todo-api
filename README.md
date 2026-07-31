@@ -56,3 +56,14 @@ content-type: application/json
 - Data is stored in memory only — restarting the server resets tasks back to the 3 seeded examples.
 - `title` is required and cannot be empty for `POST` and `PUT` requests; invalid input returns `400` with a JSON error message.
 - Requesting an unknown task id returns `404` with a JSON error message.
+
+## Extras
+
+- `GET /tasks?done=true` — filter tasks by completion status
+- `GET /tasks?search=milk` — search tasks by title (case-insensitive substring match)
+- `GET /stats` — returns `{"total": ..., "done": ..., "open": ...}`
+- `POST /reset` — restores the 3 seeded example tasks
+
+## The mortality experiment
+
+I created a new task, restarted the server, then called `GET /tasks` again — the new task was gone, and the list was back to the original 3 seeded tasks. This happens because the task list lives only in a Python variable in memory; nothing is written to disk, so when the process stops, that variable and everything in it is destroyed. The next line of code that runs on startup rebuilds `tasks` from the hardcoded seed list, not from anything the server "remembers." Fixing this is exactly what a database is for — Week 3.
