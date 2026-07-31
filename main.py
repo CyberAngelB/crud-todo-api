@@ -46,8 +46,35 @@ def health_check():
 
 
 @app.get("/tasks", summary="List all tasks")
-def list_tasks():
-    return tasks
+def list_tasks(done: bool | None = None, search: str | None = None):
+    result = tasks
+
+    if done is not None:
+        result = [t for t in result if t["done"] == done]
+
+    if search:
+        result = [t for t in result if search.lower() in t["title"].lower()]
+
+    return result
+
+
+@app.get("/stats", summary="Get task statistics")
+def get_stats():
+    total = len(tasks)
+    done = len([t for t in tasks if t["done"]])
+    return {"total": total, "done": done, "open": total - done}
+
+
+@app.post("/reset", summary="Reset tasks to the 3 seeded examples")
+def reset_tasks():
+    global tasks, next_id
+    tasks = [
+        {"id": 1, "title": "Buy groceries", "done": False},
+        {"id": 2, "title": "Write README", "done": False},
+        {"id": 3, "title": "Push to GitHub", "done": True},
+    ]
+    next_id = 4
+    return {"message": "Tasks reset to defaults"}
 
 
 @app.get("/tasks/{task_id}", summary="Get a single task by id")
